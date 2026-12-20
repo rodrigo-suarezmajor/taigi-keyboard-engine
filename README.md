@@ -2,9 +2,57 @@
 
 [繁體中文](README.zh-TW.md)
 
-The input engine of **台語鍵盤 熊熊拍**, an iOS keyboard for Taiwanese Hokkien (Taigi). You type Tâi-lô
-romanization without tones, and the engine turns it into Hanji, the way the iOS Pinyin keyboard does for
-Mandarin.
+The input engine of **台語鍵盤 熊熊拍**, an iOS keyboard for Taiwanese Hokkien (Taigi). It turns Tâi-lô
+romanization typed without tones into Hanji, as the iOS Pinyin keyboard does for Mandarin.
+
+A word-pair model and a small neural model that runs on the device raise the share of held-out clauses
+whose first candidate is exactly right from 38–46% to 60–67%.
+
+<p>
+  <img src="docs/keyboard-zh.png" width="260" alt="The keyboard on iPhone, Chinese interface">
+  <img src="docs/keyboard-en.png" width="260" alt="The keyboard on iPhone, English interface">
+</p>
+
+## Results
+
+The measure is strict: a clause is typed in full syllables without tones, and it counts only if the
+**first** candidate is the entire clause, character for character.
+
+**With the full training text** (the app's build; see [Data](#data-and-licences)):
+
+| Test set | No language model | Word pairs | Word pairs + neural |
+|---|---|---|---|
+| Dictionary example clauses (written style) | 37.9% | 56.6% | 60.2% |
+| Spoken-language clauses, main source | 46.0% | 62.3% | 67.0% |
+| Spoken-language clauses, other sources | 46.4% | 62.3% | 64.9% |
+
+Each set has 1,057 to 1,200 held-out clauses that no model was trained on. At that size, differences under
+about 1.5 points are noise.
+
+The spoken clauses are split by origin. The main source supplies most of the spoken training text, so its
+held-out clauses share the style the models know best; the other sources make up a small share and test
+whether a gain carries over. The neural model adds 4.7 points on the main source and 2.6 on the others,
+so part of its gain is fit to one source's style.
+
+**With open data only** (the models in this repository), on the dictionary example clauses:
+
+| No language model | Word pairs | Word pairs + neural |
+|---|---|---|
+| 24.6% | 34.1% | 35.1% |
+
+The word-pair model matters most here too. The neural model's one point is within noise: the open text is
+mostly converted Wikipedia, which is far from what the test clauses look like.
+
+Other measurements:
+
+- **Typing as people do.** Picking candidates step by step (250 clauses), 61% of clauses are finished with one pick, and
+  the first candidate has 88.5% of its characters right.
+- **Cost.** The neural model adds about 8% computing time per keystroke. On a Mac one keystroke takes 4 to
+  16 ms, depending on the length of the input.
+- **Head-room.** With a beam of 16, the right sentence is among the alternatives for 82 to 87% of clauses,
+  so a better re-ranker could still gain 20 points.
+
+## Why it is hard
 
 iOS ships no input method for Taigi, and three things make one hard to build:
 
@@ -15,49 +63,6 @@ iOS ships no input method for Taigi, and three things make one hard to build:
 
 This repository holds the engine, its language models and the tools that measure them. It runs on a Mac
 from the command line. The app's interface code is not included.
-
-<p>
-  <img src="docs/keyboard-zh.png" width="260" alt="The keyboard on iPhone, Chinese interface">
-  <img src="docs/keyboard-en.png" width="260" alt="The keyboard on iPhone, English interface">
-</p>
-
-## Try it
-
-Requirements: a Mac with the Xcode command-line tools.
-
-```bash
-make demo
-```
-
-```text
-gal
-  我愛你  guá ài lí
-  囡仔人  gín-á-lâng
-  眼淚  gán-luī
-guasitaiuanlang
-  我是台灣人  guá sī Tâi-uân-lâng
-  我  guá  ← first 3 letters
-  我是  guá sī  ← first 5 letters
-tgsk
-  台語思考  tâi-gí su-khó
-  台語世界  tâi-gí sè-kài
-```
-
-Your own input, and the text before the cursor as context:
-
-```bash
-./build/demo tsiahpng
-```
-
-```bash
-CONTEXT=我 ./build/demo ai
-```
-
-The engine checks (75 checks on the open-data lexicon):
-
-```bash
-make test
-```
 
 ## How it works
 
@@ -121,45 +126,6 @@ the 8-bit rounding.
 
 Code: [`NeuralLM.swift`](Keyboard/Engine/NeuralLM.swift), [`tools/nn_lm.py`](tools/nn_lm.py),
 [`tools/nn_export.py`](tools/nn_export.py).
-
-## Results
-
-The measure is strict: a clause is typed in full syllables without tones, and it counts only if the
-**first** candidate is the entire clause, character for character.
-
-**With the full training text** (the app's build; see [Data](#data-and-licences)):
-
-| Test set | No language model | Word pairs | Word pairs + neural |
-|---|---|---|---|
-| Dictionary example clauses (written style) | 37.9% | 56.6% | 60.2% |
-| Spoken-language clauses, main source | 46.0% | 62.3% | 67.0% |
-| Spoken-language clauses, other sources | 46.4% | 62.3% | 64.9% |
-
-Each set has 1,057 to 1,200 held-out clauses that no model was trained on. At that size, differences under
-about 1.5 points are noise.
-
-The spoken clauses are split by origin. The main source supplies most of the spoken training text, so its
-held-out clauses share the style the models know best; the other sources make up a small share and test
-whether a gain carries over. The neural model adds 4.7 points on the main source and 2.6 on the others,
-so part of its gain is fit to one source's style.
-
-**With open data only** (the models in this repository), on the dictionary example clauses:
-
-| No language model | Word pairs | Word pairs + neural |
-|---|---|---|
-| 24.6% | 34.1% | 35.1% |
-
-The word-pair model matters most here too. The neural model's one point is within noise: the open text is
-mostly converted Wikipedia, which is far from what the test clauses look like.
-
-Other measurements:
-
-- **Typing as people do.** Picking candidates step by step (250 clauses), 61% of clauses are finished with one pick, and
-  the first candidate has 88.5% of its characters right.
-- **Cost.** The neural model adds about 8% computing time per keystroke. On a Mac one keystroke takes 4 to
-  16 ms, depending on the length of the input.
-- **Head-room.** With a beam of 16, the right sentence is among the alternatives for 82 to 87% of clauses,
-  so a better re-ranker could still gain 20 points.
 
 ## How it was measured
 
@@ -225,6 +191,44 @@ The higher numbers in the first results table come from a build that also uses a
 no-derivatives licence and additional spoken-language text. That data, the models trained on it and the
 test sets are not redistributed here. The scripts that build the lexicon and the word-pair model read those
 local sources and are not included either; the method is described above.
+
+## Try it
+
+Requirements: a Mac with the Xcode command-line tools.
+
+```bash
+make demo
+```
+
+```text
+gal
+  我愛你  guá ài lí
+  囡仔人  gín-á-lâng
+  眼淚  gán-luī
+guasitaiuanlang
+  我是台灣人  guá sī Tâi-uân-lâng
+  我  guá  ← first 3 letters
+  我是  guá sī  ← first 5 letters
+tgsk
+  台語思考  tâi-gí su-khó
+  台語世界  tâi-gí sè-kài
+```
+
+Your own input, and the text before the cursor as context:
+
+```bash
+./build/demo tsiahpng
+```
+
+```bash
+CONTEXT=我 ./build/demo ai
+```
+
+The engine checks (75 checks on the open-data lexicon):
+
+```bash
+make test
+```
 
 ## Repository layout
 
