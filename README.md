@@ -132,11 +132,16 @@ The measure is strict: a clause is typed in full syllables without tones, and it
 | Test set | No language model | Word pairs | Word pairs + neural |
 |---|---|---|---|
 | Dictionary example clauses (written style) | 37.9% | 56.6% | 60.2% |
-| Spoken-language clauses, source group 1 | 46.0% | 62.3% | 67.0% |
-| Spoken-language clauses, source group 2 | 46.4% | 62.3% | 64.9% |
+| Spoken-language clauses, main source | 46.0% | 62.3% | 67.0% |
+| Spoken-language clauses, other sources | 46.4% | 62.3% | 64.9% |
 
 Each set has 1,057 to 1,200 held-out clauses that no model was trained on. At that size, differences under
 about 1.5 points are noise.
+
+The spoken clauses are split by origin. The main source supplies most of the spoken training text, so its
+held-out clauses share the style the models know best; the other sources make up a small share and test
+whether a gain carries over. The neural model adds 4.7 points on the main source and 2.6 on the others,
+so part of its gain is fit to one source's style.
 
 **With open data only** (the models in this repository), on the dictionary example clauses:
 
@@ -165,7 +170,7 @@ was judged against held-out text.
   choice stays the same when new text is added, and a clause that appears in two sources can never be in
   both training and test.
 - **Three test sets**, one written and two spoken, because a model tuned on dictionary examples alone
-  looked better than it typed.
+  looked better than it typed. The spoken clauses are kept apart by source to see whether a gain generalises.
 - **A failure analysis tool** ([`tools/lm_failures.swift`](tools/lm_failures.swift)) sorts every wrong
   answer by cause. For this engine: another word with the same syllables but other tones (18 to 23% of all
   clauses), the letters divided into other syllables (15%), a homophone or another spelling of the same word
