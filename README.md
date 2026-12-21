@@ -6,10 +6,12 @@ This is the input engine behind **台語鍵盤 熊熊拍**, an iOS keyboard I bu
 iOS has no Taigi input method, so I wrote one that works like the Pinyin keyboard: you type romanization
 (Tâi-lô) without tones and pick Hanji from the candidate bar.
 
-Getting good candidates is the hard part. Without tones, `si` could be 是, 四, 死, 時 or 詩, so the engine
-has to choose from context. People also abbreviate, and `gal`, `guaali` and `guaaili` should all come out
-as 我愛你 (guá ài lí). On top of that, two romanization systems are in use (Tâi-lô and POJ), and many words
-have more than one accepted Hanji spelling.
+Getting good candidates is the hard part:
+
+- **Nobody types tones.** `si` can be 是, 四, 死, 時 or 詩, so the engine has to choose from context.
+- **People abbreviate.** `gal`, `guaali` and `guaaili` should all come out as 我愛你 (guá ài lí).
+- **Spelling varies.** Tâi-lô and POJ romanization are both in use, and many words have more than one
+  accepted Hanji spelling.
 
 With a word-pair model and a small neural model running on the phone, the first candidate is the exact
 clause for 60–67% of held-out test clauses. Without a language model it is 38–46%.
