@@ -2,11 +2,20 @@
 
 [繁體中文](README.zh-TW.md)
 
-The input engine of **台語鍵盤 熊熊拍**, an iOS keyboard for Taiwanese Hokkien (Taigi). It turns Tâi-lô
-romanization typed without tones into Hanji, as the iOS Pinyin keyboard does for Mandarin.
+This is the input engine behind **台語鍵盤 熊熊拍**, an iOS keyboard I built for Taiwanese Hokkien (Taigi).
+iOS has no Taigi input method, so I wrote one that works like the Pinyin keyboard: you type romanization
+(Tâi-lô) without tones and pick Hanji from the candidate bar.
 
-A word-pair model and a small neural model that runs on the device raise the share of held-out clauses
-whose first candidate is exactly right from 38–46% to 60–67%.
+Getting good candidates is the hard part. Without tones, `si` could be 是, 四, 死, 時 or 詩, so the engine
+has to choose from context. People also abbreviate, and `gal`, `guaali` and `guaaili` should all come out
+as 我愛你 (guá ài lí). On top of that, two romanization systems are in use (Tâi-lô and POJ), and many words
+have more than one accepted Hanji spelling.
+
+With a word-pair model and a small neural model running on the phone, the first candidate is the exact
+clause for 60–67% of held-out test clauses. Without a language model it is 38–46%.
+
+This repo has the engine, the models and the benchmark tools, all runnable from the command line on a Mac.
+The app's UI code is not here.
 
 <p>
   <img src="docs/keyboard-zh.png" width="260" alt="The keyboard on iPhone, Chinese interface">
@@ -51,18 +60,6 @@ Other measurements:
   16 ms, depending on the length of the input.
 - **Head-room.** With a beam of 16, the right sentence is among the alternatives for 82 to 87% of clauses,
   so a better re-ranker could still gain 20 points.
-
-## Why it is hard
-
-iOS ships no input method for Taigi, and three things make one hard to build:
-
-- **Nobody types tones.** `si` can be 是, 四, 死, 時 or 詩. The engine has to pick from context.
-- **People abbreviate.** `gal`, `guaali` and `guaaili` should all give 我愛你 (guá ài lí).
-- **Spelling varies.** Tâi-lô and POJ romanization are both in use, and many words have more than one
-  accepted way to write them in Hanji.
-
-This repository holds the engine, its language models and the tools that measure them. It runs on a Mac
-from the command line. The app's interface code is not included.
 
 ## How it works
 
